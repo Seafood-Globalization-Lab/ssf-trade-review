@@ -1,0 +1,58 @@
+Source,Target,n,weight
+fisher,local middlemen,32,7
+fisher,local processor,13,3
+fisher,local storage-transport,2,1
+fisher,regional corporate entities,5,2
+fisher,regional distributor,2,1
+fisher,regional middlemen,47,10
+fisher,regional markets,1,1
+fisher,regional processor,19,5
+fisher,regional storage-transport,3,1
+fisher,regional exporter,5,2
+fisher,foreign markets,5,2
+local middlemen,local processor,2,1
+local middlemen,local storage-transport,1,1
+local middlemen,regional corporate entities,2,1
+local middlemen,regional middlemen,5,2
+local middlemen,regional markets,3,1
+local middlemen,regional processor,6,2
+local middlemen,regional exporter,11,3
+local middlemen,foreign markets,2,1
+local processor,regional corporate entities,1,1
+local processor,regional middlemen,5,2
+local processor,regional markets,1,1
+local processor,regional processor,1,1
+local processor,regional exporter,4,2
+local processor,foreign markets,3,1
+local storage-transport,regional middlemen,1,1
+local storage-transport,regional processor,2,1
+regional corporate entities,foreign markets,14,4
+regional distributor,regional corporate entities,1,1
+regional distributor,regional processor,2,1
+regional distributor,regional exporter,4,2
+regional distributor,foreign markets,5,2
+regional middlemen,regional corporate entities,2,1
+regional middlemen,regional distributor,6,2
+regional middlemen,regional markets,3,1
+regional middlemen,regional processor,17,4
+regional middlemen,regional storage-transport,2,1
+regional middlemen,regional exporter,10,3
+regional middlemen,foreign markets,20,5
+regional markets,regional corporate entities,1,1
+regional markets,regional middlemen,1,1
+regional markets,regional exporter,1,1
+regional markets,foreign markets,8,2
+regional processor,regional corporate entities,1,1
+regional processor,regional distributor,2,1
+regional processor,regional middlemen,1,1
+regional processor,regional markets,2,1
+regional processor,regional storage-transport,3,1
+regional processor,regional exporter,6,2
+regional processor,foreign markets,36,8
+regional storage-transport,regional corporate entities,1,1
+regional storage-transport,regional distributor,1,1
+regional storage-transport,regional markets,1,1
+regional storage-transport,regional processor,4,2
+regional storage-transport,foreign markets,1,1
+regional exporter,regional distributor,1,1
+regional exporter,foreign markets,40,9

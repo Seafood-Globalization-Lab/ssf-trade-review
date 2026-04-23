@@ -1,6 +1,5 @@
 # 01-ssf-analysis.R ----------------------#
 # Read and format review data from airtable
-# Updated 11/7/2025
 # W.Friedman
 # ---------------------------------------#
 rm(list=ls())
@@ -27,6 +26,9 @@ country_metadata <- read_csv(here("data","artis_country_metadata.csv")) %>%
 
 sciname_meta <- read_csv(here("data","artis_sciname_metadata_updated.csv")) %>% 
   select(-cites_effective_date)
+
+isscaap_codes <- read_csv(here("tables","isscaap-group-division.csv")) %>% 
+  clean_names()
 
 # Region order: Africa, Asia, North America, South America, Oceania, Europe
 region_cols <- c("#5F1026","#BD7941","#CBA559","#599294","#254E57","#A9B17C")
@@ -173,7 +175,6 @@ fishery_country %>%
   write_clip()
 
 
-
 ### Map of countries ----
 fishery_country_count <- fishery_country %>% 
   tabyl(fishery_country_iso3c) %>% 
@@ -187,14 +188,14 @@ pal <- viridis::mako(25)[5:25]
 
 world %>% 
   ggplot(aes(fill = n_studies))+
-  geom_sf(aes(fill = n_studies), lwd = 0.1, color = "gray70")+
-  scale_fill_gradientn(colours = rev(pal), name = "N studies", 
-                       breaks = seq(0,21,3)) + 
+  geom_sf(aes(fill = n_studies), lwd = 0.1, color = "gray30")+
+  scale_fill_gradient(name = "Number of studies",
+    low = "#DAE1E3", high = "#114F59", na.value = "grey50")+
   ylim(-65,80)+
   theme_bw()+
   theme(panel.grid.major = element_line(color = gray(.5), 
                                         linetype = "dashed", size = 0.05), 
-        panel.background = element_rect(fill = "aliceblue"),
+        panel.background = element_rect(fill = "white"),
         axis.text = element_text(size = 8, color = "gray10"), 
         legend.position = "bottom")
 
@@ -208,9 +209,10 @@ species <- df %>% select(article_id, target_sp_sciname) %>%
                        names = c("c1","c2","c3","c4","c5","c6","c7","c8","c9",
                                  "c10","c11","c12","c13","c14","c15", "c16","c17",
                                  "c18","c19","c20","c21","c22","c23","c24","c25",
-                                 "c26","c27","c28","c29","c30","c31","c32","c33","c34","c35"), 
+                                 "c26","c27","c28","c29","c30"), 
                        too_few = "align_start") %>% 
   pivot_longer(-c(article_id, top_5), values_to = "sciname") %>% 
+  filter(!is.na(sciname)) %>%
   #new
   mutate(sciname_orig = sciname,
          sciname = str_to_lower(sciname),
@@ -224,24 +226,15 @@ species <- df %>% select(article_id, target_sp_sciname) %>%
          sciname = str_remove_all(sciname, " spp.| spp|spp"), 
          sciname = str_squish(sciname)) %>% 
   drop_na(sciname) %>% 
+  filter(sciname != "unknown") %>% 
   left_join(sciname_meta, by = "sciname") %>% 
   select(-record_id) %>% 
-  mutate(species_id = seq(1:554))
+  mutate(species_id = seq(1:650))
 
 # species %>% view()
 
 # check all studies are represented (yes)
 species %>% distinct(article_id) %>% nrow()
-
-# number of studies with at least 1 species reported (n = 134)
-species %>% 
-  filter(sciname != "unknown") %>% 
-  distinct(article_id)
-
-# number of distinct sciname entries (342)
-species %>% 
-  filter(sciname != "unknown") %>% 
-  distinct(sciname)
 
 species_matched_sciname <- species %>% filter(!is.na(kingdom)) %>% 
   mutate(species_matched_by = "sciname")
@@ -249,6 +242,7 @@ species_matched_sciname <- species %>% filter(!is.na(kingdom)) %>%
 species_other <- species %>% filter(is.na(kingdom), 
                                     sciname %in% c("unknown","additional species"))
 
+# n = 224 remaining
 species_unmatched <- species %>% 
   filter(is.na(kingdom), 
          !sciname %in% c("unknown","additional species"))
@@ -265,54 +259,78 @@ species_matched_genus <- species_unmatched %>%
   select(names(species_matched_sciname)) %>% 
   filter(!is.na(kingdom))
 
-# 79 remain: 
-species_unmatched %>% 
+# 128 remain: 
+species_unmatched <- species_unmatched %>% 
   filter(!species_id %in% species_matched_genus$species_id) 
-#write_csv(here("tables","unmatched_species.csv"))
-  
-# combine all ---
+
+# exported for rachel/whitney to review:
+# species_unmatched %>% write_csv(here("tables","unmatched_species.csv"))
+
+# import matched
+species_unmatched_reviewed <- read_csv(here("tables","unmatched_species_reviewed.csv"))
+
+## Species matched ----
 species_matched <- species_matched_sciname %>% 
   rbind(species_other %>% mutate(species_matched_by = "none")) %>% 
   rbind(species_matched_genus) %>% 
-  rbind(species_unmatched %>% 
-          filter(!species_id %in% species_matched_genus$species_id) %>% 
-          mutate(species_matched_by = "unmatched"))
+  rbind(species_unmatched_reviewed %>% 
+          mutate(species_matched_by = "RZ")) %>% 
+  mutate(isscaap = case_when(sciname == "anthozoa" ~ "Corals", 
+                             TRUE ~ isscaap)) %>% 
+  left_join(isscaap_codes, by = "isscaap")
 
-species_matched %>% write_csv(here("tables","all_species.csv"))
+# Check: 
+# note this shows 3 but these have all been checked and are either included or specifically discluded due to repeat
+# species %>% filter(!species_id %in% species_matched$species_id) %>% view()
 
-nrow(species_matched) == nrow(species)
+# Check: 
+# NOTE: NA's (n=13) are correct
 
+species_matched %>% tabyl(isscaap) %>% 
+  arrange(-n)
 
-# RACHELS QUERY -----
-# number of studies that report on species that are one of:
-# c("Critically Endangered","Endangered","Vulnerable","Near Threatened","Data Deficient")
-species_matched %>% view()
-species_matched %>% tabyl(iucn_redlist_category)
+# species_matched %>% write_csv(here("tables","species_matched.csv"))
 
-species_etp <- species_matched %>% 
-  mutate(iucn_etp = if_else(iucn_redlist_category %in%  c("Critically Endangered","Endangered","Vulnerable","Near Threatened"), 1,0)) %>% 
-  mutate(iucn_data_deficient = if_else(iucn_redlist_category == "Data Deficient" | is.na(iucn_redlist_category), 1,0))
+species_matched %>%
+  filter(!is.na(isscaap)) %>% 
+  tabyl(isscaap_division) %>% 
+  arrange(-n)
 
-# 32 that include at least 1 ETP:
-species_etp %>% filter(iucn_etp == 1) %>% distinct(article_id, .keep_all = T)
+species_matched %>% 
+  tabyl(isscaap)
 
-# 74 studies that don't include an ETP but DO include at least 1 data deficient species.
-# REVIEW unmatched species: conch, mobulidae, sawfishes, hippocampus, mobula, synodontis, rhinobatos, sphyrna, 
-species_etp %>% filter(iucn_etp != 1 & iucn_data_deficient == 1) %>% distinct(article_id, .keep_all = T) # the individual studies
-species_etp %>% filter(iucn_etp != 1 & iucn_data_deficient == 1) %>% view()
+# how many studies reported on at least 1 organism type? 212
+species_matched %>% distinct(article_id)
 
-# -----
+# how many distinct organisms - including those identified at higher levels: 410
+species_matched %>% 
+  distinct(sciname)
+
+# 283 unique scinames matched to genus or lower
+species_matched %>% 
+  filter(!is.na(genus)) %>% 
+  distinct(sciname, genus)
+
+# entries matched to isscaap group (636)
+species_matched %>% 
+  filter(!is.na(isscaap)) %>% 
+  tabyl(isscaap) %>% 
+  arrange(-n) %>% 
+  adorn_totals()
 
 # what species have studies focused on?
-# count isscaap groups represented by the studies
+# count isscaap division/groups represented by the studies
+# count only 1 isscaap division/group per study
 species_matched %>% 
   drop_na(isscaap) %>% 
-  distinct(article_id, isscaap) %>% 
-  tabyl(isscaap) %>% 
-  rename(n_studies = n) %>% 
+  distinct(article_id, isscaap_division, isscaap) %>% 
+  mutate(count = 1) %>% 
+  group_by(isscaap, isscaap_division) %>% 
+  reframe(n_studies = sum(count)) %>% 
   ggplot(aes(x = n_studies, y = reorder(isscaap, n_studies)))+
   geom_bar(stat = "identity")+
-  ylab("")
+  ylab("")+
+  facet_wrap(~isscaap_division, ncol = 1, scales = "free_y")
 
 ## Region-fishery units ----
 
@@ -322,90 +340,228 @@ isscaap_totals <- species_matched %>%
   tabyl(isscaap) %>% 
   rename(isscaap_tot = n)
 
-fishery_units <- species_matched %>% 
-  drop_na(isscaap) %>%
-  distinct(article_id, isscaap) %>% 
-  left_join(df %>% select(article_id,fishery_country_countries)) %>% 
-  separate_wider_delim(fishery_country_countries, delim = ",", 
-                       names = c("c1","c2","c3","c4","c5","c6","c7","c8"),
-                       too_few = "align_start") %>% 
-  pivot_longer(-c(article_id,isscaap), values_to = "country_name") %>% 
-  drop_na(country_name) %>% 
-  mutate(country_name = case_when(country_name == "England" ~ "United Kingdom",
-                                  country_name == "Cabo Verde" ~ "Cape Verde",
-                                  country_name == "FSM" ~ "Micronesia (Federated States of)",
-                                  country_name == "Galapagos" ~ "Ecuador",
-                                  country_name == "Timor Leste" ~ "Timor-Leste", 
-                                  country_name == "Hong Kong" ~ "Hong Kong SAR China",
-                                  country_name == "Zanzibar" ~ "Tanzania", 
-                                  TRUE ~ country_name)) %>% 
-  left_join(country_metadata, by = "country_name") %>% 
-  mutate(owid_region = factor(owid_region, levels = c("Africa", "Asia", "North America", "South America", "Oceania","Europe")))
+# matching species back to country, based on study-id
+# assuming we have split apart any studies that focused on a single species across multiple countries
+fishery_units_long <- species_matched %>% 
+  mutate(article_id = str_squish(article_id)) %>% 
+  full_join(fishery_country %>% mutate(article_id = str_squish(article_id)), by = "article_id", relationship = "many-to-many") %>% 
+  drop_na(isscaap) %>% 
+  mutate(isscaap_name = case_when(str_detect(isscaap, "seaweeds") ~ "Marine algae",
+                                  TRUE ~ isscaap), 
+         isscaap_name = str_c(isscaap_division, isscaap_name, sep = ": "), 
+         isscaap_name = if_else(isscaap_name == "Whales, seals and other aquatic mammals: Whales, seals and other aquatic mammals", 
+                                "Whales, seals and other aquatic mammals", isscaap_name), 
+         isscaap_name = str_replace_all(isscaap_name, "Miscellaneous", "Misc")) %>% 
+  mutate(species = if_else(!is.na(genus) & str_detect(sciname, " "), str_split_i(sciname, " ", 2), NA_character_)) %>% 
+  select(article_id, fishery_region = fishery_owid_region, fishery_country, sciname, common_name, genus, species, isscaap, isscaap_division, isscaap_name)
 
-fishery_units
+fishery_units_long %>% write_csv(here("tables","fishery_units_long.csv"))
+  
+fishery_units <- fishery_units_long %>% 
+  distinct(article_id, isscaap, isscaap_division, isscaap_name, fishery_country, fishery_region)
+
+fishery_units %>% tabyl(isscaap_name)
+fishery_units %>% nrow() # 350 after full join
+
+# SM: Number of studies per isscaap division, per region.
+fishery_units_long %>% 
+  distinct(article_id, fishery_region, isscaap_division) %>% 
+  tabyl(isscaap_division, fishery_region) %>% 
+  adorn_totals() %>% 
+  write_clip()
+  
 
 ## Figure 2. Isscaap x region ----
 fishery_units %>% 
-  group_by(owid_region, isscaap) %>% 
+  group_by(fishery_region, isscaap_name, isscaap) %>% 
   reframe(n_studies = n()) %>% 
   left_join(isscaap_totals %>% select(isscaap, isscaap_tot), by = "isscaap") %>% 
-  mutate(isscaap = factor(isscaap, levels = sort(unique(sciname_meta$isscaap)))) %>% 
-  ggplot(aes(x = n_studies, y = reorder(isscaap, isscaap_tot), fill = owid_region))+
+  drop_na(isscaap) %>% 
+  ggplot(aes(x = n_studies, y = isscaap_name, fill = fishery_region))+
   geom_bar(stat = "identity")+
   scale_fill_manual(values = region_cols, name = "Region")+
   xlab("N studies") + ylab("")+
-  theme_light()
+  theme_light()+
+  scale_y_discrete(limits=rev)
 
-ggsave(here("figures","species_regions.png"), height = 6, width = 9, bg = "white")
+ggsave(here("figures","species_regions.png"), height = 6, width = 10, bg = "white")
 
 # alt:
 fishery_units %>% 
-  group_by(owid_region, isscaap) %>% 
+  group_by(fishery_region, isscaap_name, isscaap) %>% 
   reframe(n_studies = n()) %>% 
   left_join(isscaap_totals %>% select(isscaap, isscaap_tot), by = "isscaap") %>% 
   mutate(isscaap = factor(isscaap, levels = rev(sort(unique(sciname_meta$isscaap))))) %>% 
-  ggplot(aes(x = n_studies, y = isscaap, fill = isscaap))+
+  drop_na(isscaap) %>% 
+  ggplot(aes(x = n_studies, y = isscaap_name))+
   geom_bar(stat = "identity")+
-  #scale_fill_manual(values = region_cols, name = "Region")+
-  scale_x_continuous(breaks = c(0,6,12))+
+  scale_fill_manual(values = artis_palette(24), name = "Region")+
+  scale_x_continuous(breaks = c(0,6,12,24))+
   xlab("N studies") + ylab("")+
-  facet_wrap(~owid_region, nrow = 1)+
+  facet_wrap(~fishery_region, nrow = 1)+
   theme_light()+
   theme(
     legend.position = "none",
     axis.text.x = element_text(angle = 30, vjust = 1, hjust =1))
 
 
-ggsave(here("figures","sm_species_regions.png"), height = 6, width = 9, bg = "white")
+ggsave(here("figures","species_regions_sm.png"), height = 6, width = 8, bg = "white")
 
 # Alt Figure: 
 # Heatmap of species-regions
 # x-axis: region, y-axis: isscaap, fill = n_studies
 artis_palette(12)
 fishery_units %>% 
-  tabyl(owid_region, isscaap) %>% 
-  pivot_longer(-owid_region, names_to = "isscaap", values_to = "n_studies") %>% 
+  tabyl(fishery_region, isscaap) %>% 
+  pivot_longer(-fishery_region, names_to = "isscaap", values_to = "n_studies") %>% 
   mutate(isscaap = factor(isscaap, levels = sort(unique(sciname_meta$isscaap)))) %>% 
-  ggplot(aes(x = owid_region, y = fct_rev(isscaap), fill = n_studies, label = n_studies))+
+  drop_na(isscaap) %>% 
+  ggplot(aes(x = fishery_region, y = fct_rev(isscaap), fill = n_studies, label = n_studies))+
   geom_tile()+
   scale_fill_gradientn(colors = brewer.pal(9,"PuBu"), name = "N studies")+
   geom_text(color = "grey30")+
   ylab("")+xlab("")+
   theme_light()
 
-## More specific region-fishery info ----
-# Actual scinames; by country
-# TODO: RETURN TO THIS.
-# TODO: REDO THIS; the join seems weird.
-tmp <- fishery_units %>%
-  left_join(species_matched %>% select(article_id, sciname:kingdom, isscaap), by = c("article_id","isscaap"))
+ggsave(here("figures","species_regions_sm2.png"), height = 6, width = 8, bg = "white")
 
-# Export this table (with all regions) as SM? 
-tmp %>% 
-  filter(owid_region == "Oceania") %>% 
-  distinct(article_id, sciname, isscaap, country_name, owid_region)%>% 
-  arrange(isscaap, country_name) %>% 
-  view()
+
+# TEST: Species plot ----
+
+
+species_plot <- fishery_units_long %>% 
+  filter(fishery_region == "Asia") %>%
+  mutate(
+    common_name = if_else(is.na(common_name), "", common_name),
+    common_name = str_to_lower(
+      str_replace_all(common_name, ", nei| nei|\\. nei|, etc", ""))) %>% 
+  group_by(isscaap_division, isscaap, sciname, common_name) %>% 
+  summarise(n_studies = n(), .groups = "drop") %>% 
+  mutate(sciname = if_else(n_studies == 1, "other", sciname),
+         common_name = if_else(n_studies == 1, "other", common_name),
+         sp_name = if_else(sciname == "other", str_c(isscaap," (other)"),
+                           paste0(str_to_sentence(sciname), " (", common_name, ")")),
+         sp_name = str_replace_all(sp_name, "unknown","other"))  %>% 
+  ggplot(aes(axis1 = isscaap_division, 
+             axis2 = isscaap, 
+             axis3 = sp_name, 
+             y = n_studies))+
+  scale_x_discrete(limits = c("Isscaap Div.", "Isscaap", "Sp. name"), expand = c(.2, .05)) +
+  geom_alluvium(aes(fill = isscaap)) +
+  geom_stratum()+
+  geom_text(stat = "stratum", aes(label = after_stat(stratum))) +
+  theme_minimal()+
+  theme(legend.position = "none")
+
+species_plot %>%
+
+
+# TEST: Species plot 2----
+
+library(dplyr)
+library(stringr)
+library(ggplot2)
+library(ggrepel)
+
+# ---- start from your filtered & grouped data
+df_plot <- fishery_units_long %>% 
+  filter(fishery_region == "Asia") %>%
+  mutate(
+    common_name = if_else(is.na(common_name), "", common_name),
+    common_name = str_to_lower(
+      str_replace_all(common_name, ", nei| nei|\\. nei|, etc", "")
+    )
+  ) %>% 
+  group_by(isscaap_division, isscaap, common_name, sciname) %>% 
+  summarise(n_studies = n(), .groups = "drop") %>% 
+  
+  # ---- collapse singletons for clarity
+  mutate(
+    sciname = if_else(n_studies == 1, "other", sciname),
+    common_name = if_else(n_studies == 1, "other", common_name)
+  ) %>% 
+  
+  # ---- re-aggregate after collapsing
+  group_by(isscaap_division, isscaap, common_name, sciname) %>% 
+  summarise(n_studies = sum(n_studies), .groups = "drop") %>% 
+  
+  # ---- create labels
+  mutate(
+    sp_name = if_else(
+      sciname == "other",
+      "other",
+      paste0(str_to_sentence(sciname), " (", common_name, ")")
+    ),
+    gr_name = paste(isscaap_division, isscaap, sep = "|")
+  ) %>% 
+  
+  # ---- compute bar midpoints for labels
+  group_by(gr_name) %>% 
+  arrange(gr_name, desc(n_studies)) %>% 
+  mutate(
+    x_cumsum = cumsum(n_studies),
+    x_mid = x_cumsum - n_studies / 2
+  ) %>% 
+  ungroup()
+
+# ---- plot
+ggplot(df_plot, aes(y = gr_name, x = n_studies, fill = isscaap_division)) +
+  geom_col(color = "black", width = 0.8) +
+  
+  # ---- labels outside the bars
+  geom_label_repel(
+    aes(
+      y = gr_name,
+      x = x_mid, 
+      label = sp_name
+    ),
+    direction = "y",           # match coord_flip
+    hjust = 0,                 # push labels to the right
+    nudge_y = 0.2,
+    segment.color = "grey20",
+    force = 2,
+    force_pull = 0,
+    size = 3,
+    label.size = 0.2,
+    fill = "white",
+    alpha = 0.8,
+    box.padding = 0.6,
+    point.padding = 0.4,
+    max.overlaps = Inf
+  ) +
+  
+  coord_flip(clip = "off") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.25))) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    axis.title.y = element_blank(),
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.margin = margin(5.5, 40, 5.5, 5.5) # space for labels
+  )
+
+
+
+
+
+
+# # RACHELS QUERY -----
+# # number of studies that report on species that are one of:
+# # c("Critically Endangered","Endangered","Vulnerable","Near Threatened","Data Deficient")
+# species_matched %>% view()
+# species_matched %>% tabyl(iucn_redlist_category)
+# 
+# species_etp <- species_matched %>% 
+#   mutate(iucn_etp = if_else(iucn_redlist_category %in%  c("Critically Endangered","Endangered","Vulnerable","Near Threatened"), 1,0)) %>% 
+#   mutate(iucn_data_deficient = if_else(iucn_redlist_category == "Data Deficient" | is.na(iucn_redlist_category), 1,0))
+# 
+# # 32 that include at least 1 ETP:
+# species_etp %>% filter(iucn_etp == 1) %>% distinct(article_id, .keep_all = T)
+# 
+# # 74 studies that don't include an ETP but DO include at least 1 data deficient species.
+# # REVIEW unmatched species: conch, mobulidae, sawfishes, hippocampus, mobula, synodontis, rhinobatos, sphyrna, 
+# species_etp %>% filter(iucn_etp != 1 & iucn_data_deficient == 1) %>% distinct(article_id, .keep_all = T) # the individual studies
+# species_etp %>% filter(iucn_etp != 1 & iucn_data_deficient == 1) %>% view()
 
 # Exports ----
 ## 1. Import countries ----
@@ -563,7 +719,7 @@ trade_df %>%
   theme_minimal()+
   theme(legend.position = "none")
 
-ggsave(here("figures","trade_flows.png"), height = 12, width = 8, bg = "white")
+ggsave(here("figures","trade_flows_sankey.png"), height = 12, width = 8, bg = "white")
 
 ## 4. Chord diagram ----
 # Create chord diagram with names and colors based on the group
@@ -579,11 +735,37 @@ group_colors <- c("Africa" = "#5F1026",
                   "Oceania" = "#254E57",
                   "Europe" = "#A9B17C")
 
+grid_col <- trade_df %>% 
+  group_by(fishery_country, destination_country) %>% 
+  reframe(value = n()) %>% 
+  distinct(fishery_country, destination_country) %>% 
+  left_join(country_metadata %>% select(fishery_country = country_name, 
+                                        fishery_owid_region = owid_region)) %>% 
+  mutate(color = group_colors[fishery_owid_region]) %>%
+  select(fishery_country, color) %>%
+  deframe() 
+
 trade_df_chord <- trade_df %>% 
   group_by(fishery_country, destination_country) %>% 
   reframe(value = n()) %>% 
   left_join(country_metadata %>% select(fishery_country = country_name, 
                                         fishery_owid_region = owid_region)) %>% 
+  mutate(fishery_country = case_when(fishery_country == "Unknown-Africa" ~ "Africa UNK", 
+                                     fishery_country == "Unknown-Asia" ~ "Asia UNK", 
+                                     fishery_country == "Unknown-Europe" ~ "Europe UNK", 
+                                     fishery_country == "Unknown-North America" ~ "North America UNK", 
+                                     fishery_country == "Unknown-NA" ~ "Unknown", 
+                                     fishery_country == "Hong Kong SAR China" ~ "Hong Kong",
+                           TRUE ~ fishery_country),
+         destination_country = case_when(destination_country == "Unknown-Africa" ~ "Africa UNK", 
+                                         destination_country == "Unknown-Asia" ~ "Asia UNK", 
+                                         destination_country == "Unknown-Europe" ~ "Europe UNK", 
+                                         destination_country == "Unknown-North America" ~ "North America UNK", 
+                                         destination_country == "Unknown-NA" ~ "Unknown", 
+                                         destination_country == "Hong Kong SAR China" ~ "Hong Kong",
+                                         destination_country == "Myanmar (Burma)" ~ "Myanmar",
+                                         destination_country == "Congo - Kinshasa" ~ "DR Congo",
+                                         TRUE ~ destination_country)) %>% 
   rename(from = fishery_country, to = destination_country, group = fishery_owid_region) %>% 
   mutate(col_val = group_colors[group], 
          group = factor(group)) %>% 
@@ -607,20 +789,21 @@ country_col <- data.frame(
 # Rotate names around the diagram
 chordDiagram(trade_df_chord, 
              annotationTrack = "grid", # leave labels off for now
-             big.gap = 30,
+             big.gap = 10,
              small.gap = 1,
              transparency = 0.3,
              col = group_colors[trade_df_chord$group],
              grid.col = "grey",
-             directional = 1, direction.type = c("diffHeight", "arrows"),
-             link.arr.type = "big.arrow", diffHeight = -mm_h(.2), 
+             directional = 1, 
+             direction.type = c("diffHeight", "arrows"),
+             link.arr.type = "big.arrow", diffHeight = -mm_h(.4), 
              preAllocateTracks = 1)
 
 # Add rotated labels
 circos.track(track.index = 1, panel.fun = function(x, y) {
   circos.text(CELL_META$xcenter, CELL_META$ylim[1], CELL_META$sector.index, 
-              facing = "clockwise", niceFacing = TRUE, adj = c(0, 0.5))
-}, bg.border = NA) # here set bg.border to NA is important
+              facing = "clockwise", niceFacing = TRUE, adj = c(0, .5))}, 
+  bg.border = NA) # here set bg.border to NA is important
 
 
 # Value chains TO EXPORT MARKETS ----
@@ -688,17 +871,12 @@ vc_women %>%
 
 
 # CBX ----
-# Benefits, enablers, risks, barriers,, costs
-class_cols <- c("#599294","#A9B17C","#CBA559","#5F1026")
+# Benefits, enablers, barriers, costs
+class_cols <- c("#337D81","#A7B175", "#D3943A", "#741A32")
+# "#741A32" "#A13632" "#C06233" "#D3943A" "#D3B358" "#88AB85" "#3D8A8D" "#114F59"
 
-# Remove CBX duplicates
-remove_cbx_cases <- df %>% select(article_id, split_into_multiple_rows) %>% 
-  filter(split_into_multiple_rows == "yes-check") %>% 
-  pull(article_id)
-  
-# How many cases reported at least one CBX result? *212*
+# How many cases reported at least one CBX result? *213*
 any_cbx <- df %>% 
-  filter(!article_id %in% remove_cbx_cases) %>% 
   select(article_id, costs_reviewed, benefits_reviewed, barriers_reviewed, enablers_reviewed) %>% 
   pivot_longer(-article_id) %>% 
   mutate(value = str_to_lower(value),
@@ -707,7 +885,7 @@ any_cbx <- df %>%
   filter(any == 1) %>% 
   distinct(article_id) %>% nrow()
 
-any_cbx == 204
+any_cbx == 213
 
 ## CBX Categories ----
 
@@ -901,7 +1079,6 @@ oth_shocks_instability <- c("covid 19","covid-19",
 ## Costs ----
 
 costs <- df %>% 
-  filter(!article_id %in% remove_cbx_cases) %>%  # remove 100% duplicates
   select(article_id, costs_of_ssf_trade = costs_reviewed) %>% 
   mutate(costs_of_ssf_trade = str_to_lower(costs_of_ssf_trade)) %>% 
   separate_wider_delim(costs_of_ssf_trade, delim = ",", 
@@ -952,6 +1129,13 @@ costs %>%
 costs %>% filter(response_clean == "other") %>% 
   tabyl(response)
 
+# social costs
+costs %>% 
+  mutate(class = str_split_i(response_clean, "_", 1)) %>% 
+  filter(class == "soc") %>% 
+  distinct(article_id)
+
+
 # number of study-units per category
 costs_summary <- costs %>% 
   distinct(article_id, response_clean, .keep_all = T) %>%
@@ -989,7 +1173,6 @@ costs_summary %>%
 ## Benefits ----
 
 benefits <- df %>% 
-  filter(!article_id %in% remove_cbx_cases) %>%  # remove 100% duplicates
   select(article_id, benefits_of_ssf_trade = benefits_reviewed) %>% 
   mutate(benefits_of_ssf_trade = str_to_lower(benefits_of_ssf_trade), 
          benefits_of_ssf_trade = str_remove_all(benefits_of_ssf_trade, 
@@ -1040,6 +1223,18 @@ benefits %>%
   filter(response_clean == "other") %>% 
   tabyl(response)
 
+# social benefits
+benefits %>% 
+  mutate(class = str_split_i(response_clean, "_", 1)) %>% 
+  filter(class == "soc") %>% 
+  distinct(article_id)
+
+# environmetnal benefits
+benefits %>% 
+  mutate(class = str_split_i(response_clean, "_", 1)) %>% 
+  filter(class == "env") %>% 
+  distinct(article_id)
+
 # number of study-units per category
 benefits_summary <- benefits %>% 
   distinct(article_id, response_clean, .keep_all = T) %>%
@@ -1075,7 +1270,6 @@ benefits_summary %>%
 ## Enablers ----
 
 enablers <- df %>% 
-  filter(!article_id %in% remove_cbx_cases) %>%  # remove 100% duplicates
   select(article_id, enablers_of_ssf_trade = enablers_reviewed) %>% 
   mutate(enablers_of_ssf_trade = str_to_lower(enablers_of_ssf_trade)) %>% 
   separate_wider_delim(enablers_of_ssf_trade, delim = ",", 
@@ -1155,7 +1349,6 @@ enablers_summary
 
 ## Barriers ----
 barriers <- df %>% 
-  filter(!article_id %in% remove_cbx_cases) %>%  # remove 100% duplicates
   select(article_id, barriers_to_ssf_trade = barriers_reviewed) %>% 
   mutate(barriers_to_ssf_trade = str_to_lower(barriers_to_ssf_trade)) %>% 
   separate_wider_delim(barriers_to_ssf_trade, delim = ",", 
@@ -1203,6 +1396,12 @@ barriers %>%
   distinct(article_id, response_clean, .keep_all = T) %>%
   tabyl(response_clean)
 
+# social barriers
+barriers %>% 
+  mutate(class = str_split_i(response_clean, "_", 1)) %>% 
+  filter(class == "econ") %>% 
+  distinct(article_id)
+
 # barriers - summary
 # number of study-units per category
 barriers_summary <- barriers %>% 
@@ -1228,101 +1427,6 @@ barriers_summary <- barriers %>%
 
 barriers_summary
 
-## Risks ----
-# NOT INCLUDED IN FINAL ANALYSIS
-
-risks <- df %>% 
-  filter(!article_id %in% remove_cbx_cases) %>%  # remove 100% duplicates
-  select(article_id, risks_to_ssf_trade_fishery = risks_reviewed) %>% 
-  mutate(risks_to_ssf_trade_fishery = str_to_lower(risks_to_ssf_trade_fishery), 
-         risks_to_ssf_trade_fishery = str_remove_all(risks_to_ssf_trade_fishery, 
-            "environmental- |environmental-|ecological-|social- |social-|economic- |policy and governance- |
-            socioeconomic-|economic-|economic - |governance and management- |policy and governance - ")) %>%
-  separate_wider_delim(risks_to_ssf_trade_fishery, delim = ",", 
-                       names = c("c1","c2","c3","c4","c5","c6","c7","c8","c9","c10",
-                                 "c11","c12","c13"),
-                       too_few = "align_start") %>% 
-  pivot_longer(-article_id, values_to = "response") %>% 
-  select(-name) %>% 
-  filter(!is.na(response)) %>% 
-  mutate(response_clean = case_when(
-    # ECON
-    response %in% econ_access_to_capital ~ "econ_access_to_capital", 
-    response %in% econ_market_based_interventions ~ "econ_market_based_interventions",
-    response %in% econ_livelihoods ~ "econ_livelihoods",
-    response %in% econ_infrastructure_and_technology ~ "econ_infrastructure_and_technology",
-    response %in% econ_international_market_dynamics ~ "econ_international_market_dynamics",
-    response %in% econ_local_market_dynamics ~ "econ_local_market_dynamics",
-    response %in% econ_physical_access_to_markets ~ "econ_physical_access_to_markets", 
-    response %in% econ_profitability ~ "econ_profitability",
-    #response %in% econ_risk_uncertainty ~ "econ_risk_or_uncertainty",
-    # ENV
-    response %in% env_ecosystem ~ "env_ecosystem", 
-    response %in% env_fishery ~ "env_fishery", 
-    response %in% env_climate ~ "env_climate", 
-    # SOCIAL
-    response %in% soc_access_to_fishery ~ "soc_access_to_fishery",
-    response %in% soc_conflict ~ "soc_conflict", 
-    response %in% soc_cultural ~ "soc_cultural", 
-    response %in% soc_relationships ~ "soc_relationships",
-    response %in% soc_ej_social_and_economic_equity ~ "soc_ej_social_and_economic_equity",
-    response %in% soc_personalrisk ~ "soc_personal_risk", 
-    response %in% soc_nutritional ~ "soc_nutritional",
-    response %in% soc_knowledge ~ "soc_knowledge",
-    response %in% soc_wellbeing ~ "soc_wellbeing",
-    # GOVERNANCE AND MANAGEMENT
-    response %in% gm_trade_regulations ~ "gm_trade_regulations", 
-    response %in% gm_fishery_regulations ~ "gm_fishery_regulations",
-    response %in% gm_investments ~ "gm_investments",
-    response %in% gm_monitoring_and_enforcement ~ "gm_monitoring_and_enforcement", 
-    # OTHER SHOCKS ETC
-    response %in% oth_shocks_instability ~ "oth_shocks_and_instability",
-    response %in% c("not reported", "unknown") ~ "not reported",
-    TRUE ~ "other"))
-
-risks %>% 
-  distinct(article_id, response_clean, .keep_all = T) %>%
-  tabyl(response_clean)
-
-risks %>% filter(response_clean == "other") %>% 
-  tabyl(response)
-
-risks %>% 
-  distinct(article_id, response_clean, .keep_all = T) %>%
-  filter(!response %in% c("not reported", "unknown")) %>% 
-  distinct(article_id) %>% 
-  nrow()
-
-risks_summary <- risks %>% 
-  distinct(article_id, response_clean, .keep_all = T) %>%
-  filter(!response_clean %in% c("not reported","other")) %>% 
-  group_by(response_clean) %>% 
-  reframe(n_studies = length(unique(article_id)),
-          pct_studies = round((n_studies / n_units)*100,2), 
-          examples = str_c(unique(response), collapse = ",")) %>% 
-  mutate(category = "Risks",
-         class = str_split_i(response_clean, "_", 1), 
-         class = recode(class, 
-                        econ = "Economic", 
-                        env = "Environmental", 
-                        soc = "Social",
-                        gm = "Governance and management",
-                        oth = "Other shocks and instability"),
-         subclass = str_extract(response_clean, "(?<=_).*"), 
-         subclass = str_replace_all(subclass, "_", " "), 
-         subclass = str_to_sentence(subclass)) %>% 
-  arrange(subclass, class)
-
-risks_summary %>%
-  select(category, class, subclass, n_studies, pct_studies, examples) %>% 
-  kbl() %>% 
-  kable_classic()
-
-risks_summary %>%
-  ggplot(aes(x = n_studies, y = response_clean, fill = class))+
-  geom_bar(stat = "identity")+
-  ylab("")+xlab("N studies")+
-  ggtitle("Risks")
 
 ## CBX Summary ----
 # Make one table with all categories and responses
@@ -1331,7 +1435,6 @@ costs_summary
 benefits_summary
 barriers_summary
 enablers_summary
-risks_summary
 
 cba_summary <- rbind(costs_summary, 
                      benefits_summary, 
@@ -1344,12 +1447,15 @@ cba_summary <- rbind(costs_summary,
 
 cba_summary
 
+# Table S13
 cba_summary %>% 
   select(category, class, subclass, n_studies, pct_studies, examples) %>% 
-  write_csv(here("tables","table_s12_cbx_20250930.csv"))
+  mutate(category = as.character(category)) %>% 
+  arrange(category, class, subclass) %>% 
+  write_clip()
 
 
-# RESULTS: FIGURE 5
+## CBX: FIGURE 5 ----
 # outcomes faceted by class for easier reading
 cba_summary %>% 
   ggplot(aes(x = n_studies, y = reorder(subclass,-row_id), fill = category))+
@@ -1366,7 +1472,7 @@ cba_summary %>%
     strip.background = element_rect(fill = "white", color = "black"),
     strip.placement = "outside")   
 
-ggsave(here("figures","cbx_outcomes.png"), height = 6, width = 9, bg = "white")
+ggsave(here("figures","fig5_cbx_outcomes.png"), height = 6, width = 9, bg = "white")
 
 # other plots
 
@@ -1380,7 +1486,7 @@ cba_summary %>%
   theme_bw()+
   theme(legend.position = "bottom")
 
-ggsave(here("figures","cbx_outcomes_sm.png"), height = 6, width = 11, bg = "white")
+ggsave(here("figures","sm_fig_cbx_outcomes.png"), height = 6, width = 11, bg = "white")
 
 
 # TABLE S13: Total number of studies reporting ANY 'CBX' outcome
@@ -1392,11 +1498,11 @@ cba_full <-
 
 cba_full %>% 
   filter(!response %in% c("not reported", "unknown")) %>% 
+  mutate(category = factor(category, levels = c("benefits","costs","barriers","enablers"))) %>% 
   group_by(category) %>% 
   reframe(n_studies = length(unique(article_id))) %>% 
   mutate(pct_studies = round((n_studies/n_units)*100,2)) %>% 
-  kbl() %>% 
-  kable_classic_2()
+  write_clip()
   
 
 # Illegal trade ----

@@ -1,0 +1,80 @@
+article_id,top_5,sciname,sciname_orig,common_name,genus,subfamily,family,order,class,superclass,phylum,kingdom,isscaap_orig,species_identifier,species_taxonomic_code,species_alpha3_code,iucn_redlist_category,cites_appendix,isscaap,species_id
+Acebes 2016 PLOS ONE Th The fi,0,manta birostris,Manta birostris,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,3
+Barrios-Garrido 2020 OCEAN COAS <i Fisher,0,chelonia mydas,Chelonia mydas,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,19
+Barrowclift 2017 MAR POLICY So Unders,0,neotrygon caeruleopunctata,Neotrygon caeruleopunctata,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,20
+Barrowclift 2017 MAR POLICY So Unders,0,taeniura lymma,Taeniura lymma,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,22
+Barrowclift 2017 MAR POLICY So Unders,0,hemipristis elongata,Hemipristis elongata,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,27
+Barrowclift 2017 MAR POLICY So Unders,0,acroteriobatus zanzibarensis,Acroteriobatus zanzibarensis,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,30
+Barrowclift 2017 MAR POLICY So Unders,0,taeniurops meyeni,Taeniurops meyeni,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,32
+Barrowclift 2017 MAR POLICY So Unders,0,spyrna,Spyrna spp.,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,34
+Barrowclift 2017 MAR POLICY So Unders,0,rhina ancylostoma,Rhina ancylostoma,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,36
+Bevilacqua 2019 ECOL ECON Fo This s,0,multispecies coastal,multispecies coastal,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,52
+Botha 2020 MAR POLICY Re In Sou,0,janus lalandii,Janus lalandii,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,53
+Campos 2021 MAR POLICY Un Subtid,0,lessonia trabeculata,Lessonia trabeculata,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,57
+Chea 2023 FISH RES Fi This p,0,trochopodus,Trochopodus spp,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,63
+Chea 2023 FISH RES Fi This p,0,phalacronema,Phalacronema spp,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,65
+Chitará-Nhandimo 2022 DIVERSITY- Se Invert,1,volema pyrum,Volema pyrum,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,71
+Dias 2011 BIODIVERS  Mo Marine,0,conidae,Conidae,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,93
+Elsler 2022 ENVIRON RE St Seafoo,0,panulurus,Panulurus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,106
+Fabinyi 2014 DEV POLICY Fi Weakly,0,plectropoums leopardus,Plectropoums leopardus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,107
+Fabinyi 2017 HUM ECOL Fi The go,0,plectopomus leopardus,Plectopomus leopardus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,109
+Ferreira 2012 EVID-BASED Th Over t,0,oreaster reticulatus,Oreaster reticulatus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,115
+Ferreira 2012 EVID-BASED Th Over t,0,electrophorus electricus,Electrophorus electricus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,117
+Ferreira 2012 EVID-BASED Th Over t,0,chelonia mydas,Chelonia mydas,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,119
+Ferreira 2012 EVID-BASED Th Over t,0,sotalia guianensis,Sotalia guianensis,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,120
+Ferreira 2012 EVID-BASED Th Over t,0,trichechus manatus,Trichechus manatus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,121
+Ferse 2012 COAST MANA Li Collec,0,heliofungia actiniformis,Heliofungia actiniformis,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,122
+Ferse 2012 COAST MANA Li Collec,0,isis hippuris,Isis hippuris,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,123
+Ferse 2012 COAST MANA Li Collec,0,catalaphyllia jardinei,Catalaphyllia jardinei,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,124
+Ferse 2012 COAST MANA Li Collec,0,euphyllia cristata,Euphyllia cristata,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,125
+Ferse 2014 REG ENVIRO To Small- copy copy copy,0,isis hippuris,Isis hippuris,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,130
+Getahun 2020 ECOHYDROL  So Ethiop,1,schilbe uranoscopus,Schilbe uranoscopus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,139
+Haque 2021 OCEAN COAS So Rhinop,0,rhina ancylostoma,Rhina ancylostoma,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,171
+Haque 2022 CONSERV SC Fi Increa,1,scoliodon laticaudis/macrorhynchus,Scoliodon laticaudis/macrorhynchus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,182
+Haque 2022 CONSERV SC Fi Increa,1,paleobatis,Paleobatis spp.,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,183
+Haque 2022 CONSERV SC Fi Increa,1,brevitrygon,Brevitrygon spp.,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,184
+Jaiteh 2017 MAR POLICY Th For se,0,hemipristis elongata,Hemipristis elongata,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,204
+Krumme 2013 CONT SHELF Fr In the,0,multispecies coastal,multispecies coastal,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,232
+Leiva 2002 REV FISH B A  Marine,1,thais chocolata,Thais chocolata,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,243
+Leiva 2002 REV FISH B A  Marine,1,chorus giganteus,Chorus giganteus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,244
+Long 2021 MAR POLICY Cr The Ma,0,p. homarus,P. homarus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,246
+Mellado 2019 REG ENVIRO Li Liveli,0,gigartina skottsbergii,Gigartina skottsbergii,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,258
+Moreau 2021 FRONT SUST Tr Domest,0,clarius gariepinus,Clarius gariepinus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,267
+Moreau 2021 FRONT SUST Tr Domest,0,penaeids,Penaeids,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,271
+Moreau 2021 FRONT SUST Tr Domest,0,sergestids,Sergestids,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,272
+Moreau 2021 FRONT SUST Tr Domest,0,cyprinids,Cyprinids,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,273
+Máñez 2014 MAR POLICY Fi Papua,1,amphiron percular,Amphiron percular,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,287
+Máñez 2014 MAR POLICY Fi Papua,1,paracanthurus hepatus,Paracanthurus hepatus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,288
+Máñez 2014 MAR POLICY Fi Papua,1,archaster typicus,Archaster typicus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,289
+Máñez 2014 MAR POLICY Fi Papua,1,premnas biaculeatus,Premnas biaculeatus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,290
+Nada 2011 ORYX Se Turtle,0,caretta caretta,Caretta caretta,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,293
+Nada 2011 ORYX Se Turtle,0,chelonia mydas,Chelonia mydas,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,294
+Nada 2011 ORYX Se Turtle,0,dermochelys coriacea,Dermochelys coriacea,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,295
+Nyiawung 2023 MARIT STUD Un Climat,0,epinephelinae,Epinephelinae spp.,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,302
+Oyanedel 2021 SCI TOTAL  A  Unders,0,merluccious gayi gayi,Merluccious gayi gayi,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,324
+Paul 2023 CHELONIAN  Co The Hi,0,trachemys decorata,Trachemys decorata,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,325
+Plagányi 2020 FISH RES De Highly,0,actintopyga mauritiana,Actintopyga mauritiana,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,331
+Plagányi 2020 FISH RES De Highly,0,actintopyga echinites,Actintopyga echinites,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,335
+Porras 2017 MAR POLICY Po Commit,0,tenulosa ilisha,Tenulosa ilisha,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,352
+Ramenzoni 2017 FRONT MAR  Re The nu,0,clupaeidae,Clupaeidae,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,379
+Roberts 2022 MAR POLICY Pa Fishin,0,karalla dussumieri,Karalla dussumieri,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,393
+Roberts 2022 MAR POLICY Pa Fishin,0,balistapas undulatus,Balistapas undulatus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,399
+Schiller 2015 AQUAT CONS Th The fa,0,i fuscus,I fuscus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,417
+Schiller 2015 AQUAT CONS Th The fa,0,s. horrens,S. horrens,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,418
+Schiller 2015 AQUAT CONS Th The fa,0,epinephelinae,Epinephelinae spp.,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,420
+Schiller 2015 AQUAT CONS Th The fa,0,xenomugil thoburni,Xenomugil thoburni,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,424
+Steenbergen 2019 FISH FISH Go Small TEAM,0,epinephelinae,Epinephelinae spp.,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,462
+Steenbergen 2019 FOOD SECUR Fo In dev,0,hyporhamphis affinis,Hyporhamphis affinis,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,464
+Steenbergen 2019 FOOD SECUR Fo In dev,0,cypslurus,Cypslurus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,466
+Tapia-Lewin 2017 AMBIO Di Artisa,0,orchestoidea tuberculata,Orchestoidea tuberculata,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,478
+Thyresson 2013 MAR POLICY Tr Coral,0,multispecies coral,multispecies coral,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,482
+Tyabji 2022 MAR POLICY Ut Overfi,0,rhina ancylostoma,Rhina ancylostoma,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,501
+Tyabji 2022 MAR POLICY Ut Overfi,0,stegostoma tigrinum,Stegostoma tigrinum,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,507
+Tyabji 2022 MAR POLICY Ut Overfi,0,taeniurops meyeni,Taeniurops meyeni,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,511
+Tyabji 2022 MAR POLICY Ut Overfi,0,superorder batoidea,Superorder Batoidea,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,515
+Tyabji 2022 MAR POLICY Ut Overfi,0,glaucostegidae,Family Glaucostegidae,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,517
+Uc-Espadas 2018 MAR POLICY Fi The fo copy,0,turbinella angulate,Turbinella angulate,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,529
+Vidal-Hernández 2019 OCEAN COAS Pr Unders,0,isostichopus badionotus,Isostichopus badionotus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,532
+Vidal-Hernández 2019 OCEAN COAS Pr Unders,0,isostichopus fuscus,Isostichopus fuscus,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,535
+Wamukota 2015 SOC NATUR  Th This a TEAM,0,panilurus,Panilurus spp.,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,544
+van Putten 2016 J IND ECOL Th Unders,0,janus edwardsii,Janus edwardsii,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,552

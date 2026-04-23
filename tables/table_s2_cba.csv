@@ -1,0 +1,79 @@
+category,class,subclass,n_studies,pct_studies,examples
+Enablers,Economic,Access to capital,31,13.6,"formal social capital,access to capital"
+Risks,Economic,Access to capital,4,1.75,access to capital
+Barriers,Economic,Access to capital,12,5.26,"access to capital,lack of capital,lack of access to credit,financing"
+Benefits,Economic,Infrastructure and technology,5,2.19,"infrastructure,local economic development"
+Enablers,Economic,Infrastructure and technology,31,13.6,infrastructure and technology
+Barriers,Economic,Infrastructure and technology,33,14.47,"infrastructure,technological,lack of ice facilities,infrastructure and technology,lack of processing infrastructure,lack of transport,access to technology,access to storage,spearing (gear),keeping fish alive"
+Enablers,Economic,International market dynamics,35,15.35,"black market,international market dynamics,foreign investment,novel markets"
+Risks,Economic,International market dynamics,9,3.95,"international market dynamics,international market dynamics "
+Barriers,Economic,International market dynamics,6,2.63,"geopolitics,international demand shifts,competition in the global market"
+Enablers,Economic,Livelihoods,8,3.51,flexibility
+Risks,Economic,Livelihoods,2,0.88,local livelihoods
+Barriers,Economic,Livelihoods,1,0.44,limited livelihood diversity
+Costs,Economic,Livelihoods,1,0.44,local livelihoods
+Enablers,Economic,Local market dynamics,4,1.75,local or unspecified demand
+Risks,Economic,Local market dynamics,24,10.53,"local market dynamics,industrial and aquaculture competition"
+Barriers,Economic,Local market dynamics,6,2.63,"market competition,market demand,market swamping,limited buyers"
+Costs,Economic,Local market dynamics,5,2.19,market pressure
+Enablers,Economic,Market based interventions,2,0.88,marketing and branding
+Barriers,Economic,Market based interventions,2,0.88,"lack of interest in sustainability by international markets,high cost of msc certification"
+Enablers,Economic,Physical access to markets,5,2.19,physical access to market
+Barriers,Economic,Physical access to markets,17,7.46,"market access,physical access to markets,remoteness"
+Benefits,Economic,Profitability,158,69.3,income
+Enablers,Economic,Profitability,2,0.88,profitability
+Risks,Economic,Profitability,2,0.88,profitability
+Barriers,Economic,Profitability,11,4.82,"business costs,production costs,input costs,high transportation cost,cost-price squeeze,fuel price increases,profitability,increased cost of production,price volitility"
+Costs,Economic,Profitability,8,3.51,"production costs,profitability,economic risk"
+Risks,Environmental,Climate,7,3.07,climate change
+Barriers,Environmental,Climate,1,0.44,climate change
+Costs,Environmental,Climate,2,0.88,climate
+Benefits,Environmental,Ecosystem,3,1.32,less destructive fishing methods
+Risks,Environmental,Ecosystem,31,13.6,"ecological degradation,habitat degradation"
+Barriers,Environmental,Ecosystem,6,2.63,"marine mammal interactions,ecological degradation,mining effluent"
+Costs,Environmental,Ecosystem,16,7.02,"ecological degradation,ecological"
+Benefits,Environmental,Fishery,4,1.75,management/conservation
+Enablers,Environmental,Fishery,1,0.44,catch diversity
+Risks,Environmental,Fishery,58,25.44,"fishery degradation,fishery degredation"
+Barriers,Environmental,Fishery,9,3.95,"fishery degredation,declining catches,fish shortages"
+Costs,Environmental,Fishery,69,30.26,fishery degredation
+Enablers,Governance and management,Fishery regulations,13,5.7,rules and regulations
+Risks,Governance and management,Fishery regulations,10,4.39,"rules and regulations,governance"
+Barriers,Governance and management,Fishery regulations,20,8.77,"regulatory inefficiency,governance / regulatory,rules,access to quota"
+Enablers,Governance and management,Investments,11,4.82,"government investment,creation of market"
+Enablers,Governance and management,Monitoring and enforcement,2,0.88,lax fisheries governance
+Barriers,Governance and management,Monitoring and enforcement,5,2.19,"lack of fishery data,lack of monitoring,poaching increased in protected areas,data collection challenges,no stock assessment"
+Enablers,Governance and management,Trade regulations,22,9.65,"trade governance,quality standards"
+Barriers,Governance and management,Trade regulations,7,3.07,"import standards,hygiene standards,quality control,state-wide shark fin retail ban,handling; quality of seafood"
+Risks,Other shocks and instability,Shocks and instability,7,3.07,shocks and instability
+Barriers,Other shocks and instability,Shocks and instability,22,9.65,"covid-19,shifting governance; decentralization,social instability and unrest,limited market access following cyclone,earthquake disaster"
+Benefits,Social,Access to fishery,1,0.44,ssf access rights
+Risks,Social,Access to fishery,4,1.75,access to fishery
+Barriers,Social,Access to fishery,6,2.63,"lack of secure tenure rights,lack of access rights,competition with industrial fleets,competition with other fishers,competition for access to fishing grounds"
+Costs,Social,Access to fishery,1,0.44,access to fishery
+Barriers,Social,Conflict,2,0.88,fisher conflicts
+Costs,Social,Conflict,4,1.75,social conflict
+Benefits,Social,Cultural,3,1.32,cultural
+Costs,Social,Cultural,4,1.75,cultural
+Benefits,Social,Ej social and economic equity,4,1.75,women's empowerment
+Risks,Social,Ej social and economic equity,7,3.07,"ej/social inequity,ej/economic inequity"
+Barriers,Social,Ej social and economic equity,49,21.49,"equity and justice,unequal distribution of economic benefits,social inequity,unequal distribution of power,economic inequity,gender discrimination,economic exploitation,lack of negotiation power,low bargaining power with intermediaries,childcare burden - gender"
+Costs,Social,Ej social and economic equity,8,3.51,"ej/social inequity,local livelihoods - women"
+Benefits,Social,Knowledge,1,0.44,developing skills
+Enablers,Social,Knowledge,12,5.26,"learning and knowledge,fisher knowledge"
+Barriers,Social,Knowledge,12,5.26,"limited knowledge,lack of knowledge of markets,fisher knowledge"
+Benefits,Social,Nutritional,15,6.58,nutritional
+Risks,Social,Nutritional,7,3.07,nutritional
+Barriers,Social,Nutritional,2,0.88,food security issues for coastal communities
+Costs,Social,Nutritional,6,2.63,"health and nutrition,food and nutrition insecurity"
+Risks,Social,Personal risk,4,1.75,worker safety
+Barriers,Social,Personal risk,5,2.19,"safety at sea,vulnerability of workers,unsafe conditions"
+Costs,Social,Personal risk,6,2.63,"unsafe conditions,worker safety,disease risk"
+Benefits,Social,Relationships,4,1.75,social relationships
+Enablers,Social,Relationships,39,17.11,"value chain relationships,social relationships,informal social capital,patron-client system,social networks"
+Risks,Social,Relationships,7,3.07,debt relationships
+Barriers,Social,Relationships,19,8.33,"patron/client relationships,limited access to trade networks,lack of contacts for export,debt relationships"
+Costs,Social,Relationships,1,0.44,debt relationships
+Benefits,Social,Wellbeing,3,1.32,improved living standards
+Risks,Social,Wellbeing,1,0.44,social vulnerability
+Costs,Social,Wellbeing,2,0.88,wellbeing
