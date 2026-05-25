@@ -1,9 +1,9 @@
 # load value chains table
-rm(list=ls())
-library(here)
-source(here("00-load-libraries.R"))
+# rm(list=ls())
+# library(here)
+# source(here("00-load-libraries.R"))
 
-#
+
 vc_cols <- artis_palette(12)
 # 115 studies with value chains that include export markets
 vc_raw <- read_csv(here("data","SSF Trade Review-VALUE CHAINS 20251209.csv")) %>% 
@@ -70,26 +70,35 @@ vc_split %>%
   tabyl(value) %>% 
   arrange(-n)
 
+# manually code regions and common names:
+vc_split_long <- vc_split %>%
+  pivot_longer(starts_with("s"), names_to = "step") %>%
+  rename(vc_new = value_new) %>% 
+  filter(!is.na(value)) %>%
+  write_csv(here("tables", "value_chain_long.csv"))
+
+# REVIEWING THIS:
 # Need to get to common names / categories
 vc_split_long <- vc_split %>%
   pivot_longer(starts_with("s"), names_to = "step") %>%
   rename(vc_new = value_new) %>% 
-  filter(!is.na(value)) %>% 
+  filter(!is.na(value)) %>% view()
   mutate(vc_step = case_when(
     str_detect(value, "fishe*|gleaner*") ~ "fisher", 
     str_detect(value, "local") ~ "local", 
     str_detect(value, "regional") ~ "regional",
     str_detect(value, "export market|foreign market") ~ "foreign",
+    value == "international exporter" ~ "regional", # specific case
     str_detect(value, "foreign|international|re-export") ~ "foreign",
     str_detect(value, "compan|corporate") ~ "regional",
     str_detect(value, "exporter") ~ "regional",
     TRUE ~ 'regional')) %>% 
   mutate(value_new = case_when(
     str_detect(value, "fishe*|gleaner*") ~ "fisher", 
-    str_detect(value, "companies|corporate intermediaries|external intermediary|seafood corporation|export company") ~ "corporate entities",
     str_detect(value, "process*|plant") ~ "processor",
     str_detect(value, "buyer-exporter|exporter") ~ "exporter",
-    str_detect(value, "broker|forwarders|buyer|middlemen|middleman|intermediar|dealer|trader|aggregator|collect") ~ "middlemen",
+    str_detect(value, "companies|corporat*|export company") ~ "corporate entities",
+    str_detect(value, "broker|forwarders|buyer|middlemen|middleman|intermediar|dealer|trader|aggregator|collect") ~ "traders",
     str_detect(value, 'distribut*|wholesale*') ~ "distributor",
     str_detect(value, "storage|transport|vessel|air") ~ "storage-transport",
     str_detect(value, "export market|export|foreign market") ~ "export market",
@@ -105,28 +114,25 @@ vc_split_long <- vc_split %>%
                                TRUE ~ value_new)) %>% 
   # Fix some specific cases
   mutate(
-    vc_step = if_else(value_new == "foreign markets", "foreign", vc_step),
     value_new = case_when(str_detect(value, "re-export") ~ "foreign distributor",
                           value_new == "regional export market" ~ "foreign markets",
+                          value_new == "foreign traders" ~ "foreign distributor",
                           value_new == "foreign export market" ~ "foreign markets",
-                          value_new == "foreign middlemen" ~ "foreign buyer",
-                          value_new == "international processor" ~ "foreign processor",
-                          value_new == "foreign exporter" ~ "foreign distributor",
-                          value_new == "corporate intermediary" ~ "egional corporate entities",
                                TRUE ~ value_new), 
          value_new = factor(value_new, 
                             levels = c("fisher",
-                                       "local middlemen",
+                                       "local traders",
                                        "local processor",
                                        "local storage-transport",
-                                       "regional corporate entities",
                                        "regional distributor",
-                                       "regional middlemen",
+                                       "regional traders",
                                        "regional markets",
                                        "regional processor",
                                        "regional storage-transport",
                                        "regional exporter",
-                                       "foreign buyer",
+                                       "regional corporate entities",
+                                       "foreign trader",
+                                       "foreign corporate entities",
                                        "foreign processor",
                                        "foreign distributor",
                                        "foreign markets"))) %>% 
@@ -140,14 +146,19 @@ vc_split_long <- vc_split %>%
          step_num = str_extract(step, "[:digit:]")) %>%
   select(value_chain_id, value_chain, vc_new, step, step_num, vc_step, vc_step_num, value, value_new) 
 
-#vc_split_long %>% view()  
+# Review:
+# vc_split_long %>% distinct(vc_step, value_new, value) %>% arrange(value_new, value) %>% view
+# vc_split_long %>% view()  
 
 # SM Table of ACTORS/ENTITIES (inc. new and old value names)
 vc_split_long %>% 
   group_by(value_new) %>% 
-  reframe(original_value = str_c(sort(unique(value)), collapse = "; "),
+  reframe(
+    vc_step = unique(vc_step),
+    original_value = str_c(sort(unique(value)), collapse = "; "),
           n_cases = n()) %>% 
-  arrange(value_new) %>%
+  select(vc_step, value_new, original_value, n_cases) %>% 
+  arrange(value_new) %>% view
   clipr::write_clip()
 
 # Export links ----

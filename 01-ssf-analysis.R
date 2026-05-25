@@ -10,6 +10,7 @@ library(ggalluvial)
 library(rnaturalearth)
 library(sf)
 library(kableExtra)
+library(skimr)
 
 # Load data ----
 raw_data <- read_csv(here("data","SSF Trade Review-KEEP Papers-20251209.csv")) %>% 
@@ -393,19 +394,20 @@ fishery_units %>%
   left_join(isscaap_totals %>% select(isscaap, isscaap_tot), by = "isscaap") %>% 
   mutate(isscaap = factor(isscaap, levels = rev(sort(unique(sciname_meta$isscaap))))) %>% 
   drop_na(isscaap) %>% 
-  ggplot(aes(x = n_studies, y = isscaap_name))+
+  ggplot(aes(x = n_studies, y = isscaap_name, fill = fishery_region))+
   geom_bar(stat = "identity")+
-  scale_fill_manual(values = artis_palette(24), name = "Region")+
+  scale_fill_manual(values = region_cols, name = "Region")+
   scale_x_continuous(breaks = c(0,6,12,24))+
   xlab("N studies") + ylab("")+
   facet_wrap(~fishery_region, nrow = 1)+
   theme_light()+
   theme(
     legend.position = "none",
+    axis.text.y = element_text(size = 12),
     axis.text.x = element_text(angle = 30, vjust = 1, hjust =1))
 
 
-ggsave(here("figures","species_regions_sm.png"), height = 6, width = 8, bg = "white")
+ggsave(here("figures","species_regions_sm.png"), height = 7, width = 12, bg = "white")
 
 # Alt Figure: 
 # Heatmap of species-regions
@@ -1457,7 +1459,7 @@ cba_summary %>%
 
 ## CBX: FIGURE 5 ----
 # outcomes faceted by class for easier reading
-cba_summary %>% 
+fig5_cbx <- cba_summary %>% 
   ggplot(aes(x = n_studies, y = reorder(subclass,-row_id), fill = category))+
   geom_bar(stat = "identity",width = 0.9, color = "grey20", lwd = 0.1)+ 
   scale_fill_manual(values = class_cols, name = "Category")+
@@ -1472,8 +1474,55 @@ cba_summary %>%
     strip.background = element_rect(fill = "white", color = "black"),
     strip.placement = "outside")   
 
-ggsave(here("figures","fig5_cbx_outcomes.png"), height = 6, width = 9, bg = "white")
+ggsave(here("figures","fig5_cbx_outcomes.png"), fig5_cbx, height = 6, width = 9, bg = "white")
 
+# CBX presentation figures
+cbx <- unique(cba_summary$category)
+
+for(i in 1:length(cbx)){
+  c = cbx[i]
+  fig5_cbx_sm <- cba_summary %>% 
+    mutate(class = factor(class), 
+           subclass = factor(subclass)) %>% 
+    filter(category == c) %>% 
+    ggplot(aes(x = n_studies, y = reorder(subclass,-row_id), fill = category))+
+    geom_bar(stat = "identity",width = 0.9, color = "grey20", lwd = 0.1)+ 
+    scale_fill_manual(values = class_cols[i], name = "Category")+
+    ylab("")+xlab("N studies")+
+    facet_grid(rows = vars(class), scales = "free_y", space = "free_y", as.table = T)+
+    theme_bw()+
+    theme(
+      legend.position = "none",
+      panel.spacing = unit(.8, "lines"),          # Adjust spacing between panels
+      strip.text = element_text(size = 8),      # Make facet labels smaller
+      strip.text.y = element_text(angle = 0),
+      strip.background = element_rect(fill = "white", color = "black"),
+      strip.placement = "outside")   
+  
+  plot(fig5_cbx_sm)
+}
+
+fig5_cbx + 
+  theme(axis.text.y = element_text(size = 12),
+        strip.text = element_text(size = 12))
+
+# alt
+cba_summary %>% 
+  mutate(class = factor(class), 
+         subclass = factor(subclass)) %>% 
+  ggplot(aes(x = n_studies, y = reorder(subclass,-row_id), fill = category))+
+  geom_bar(stat = "identity",width = 0.9, color = "grey20", lwd = 0.1)+ 
+  scale_fill_manual(values = class_cols, name = "Category")+
+  ylab("")+xlab("N studies")+
+  facet_grid(rows = vars(class), cols = vars(category), scales = "free_y", space = "free_y", as.table = T)+
+  theme_bw()+
+  theme(
+    legend.position = "none",
+    panel.spacing = unit(.8, "lines"),          # Adjust spacing between panels
+    strip.text = element_text(size = 8),      # Make facet labels smaller
+    strip.text.y = element_text(angle = 0),
+    strip.background = element_rect(fill = "grey95", color = "black"),
+    strip.placement = "outside")
 # other plots
 
 ## RESULTS: SUPPLEMENTAL FIGURE
@@ -1552,7 +1601,7 @@ df %>%
                               str_detect(response, "consumption|fresh|fried") ~ "consumption",
                               str_detect(response, "jewelry|souvenir") ~ "handicrafts",
                               TRUE ~ response)) %>%
-  distinct(article_id, response_clean) %>%  # NEED TO DO THIS THROUGHOUT!
+  distinct(article_id, response_clean) %>%  
   tabyl(response_clean) %>%
   mutate(pct_studies = n/143) %>% 
   select(respose = response_clean, n_studies = n, pct_studies) %>% 
