@@ -49,3 +49,9 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# ETC
+xx_*
+data*
+figures*
+tables*
