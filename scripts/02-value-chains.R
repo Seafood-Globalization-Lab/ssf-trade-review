@@ -1,7 +1,7 @@
 # load value chains table
 #rm(list=ls())
 library(here)
-source(here("00-load-libraries.R"))
+source(here("scripts","00-load-libraries.R"))
 
 vc_cols <- artis_palette(12)
 scales::show_col(vc_cols)

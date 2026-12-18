@@ -5,7 +5,7 @@
 rm(list=ls())
 # Load libraries ----
 library(here)
-source(here("00-load-libraries.R")) # libraries and functions
+source(here("scripts","00-load-libraries.R")) # libraries and functions
 library(ggalluvial)
 library(rnaturalearth)
 library(sf)
@@ -67,7 +67,6 @@ n_units
 df %>% distinct(title) %>% nrow()
 
 ## Primary research ----
-# Keep the 'no's (for now?)
 df %>% tabyl(primary_research)
 
 ## Market destination ----
@@ -428,35 +427,6 @@ fishery_units %>%
 ggsave(here("figures","species_regions_sm2.png"), height = 6, width = 8, bg = "white")
 
 
-# TEST: Species plot ----
-
-
-species_plot <- fishery_units_long %>% 
-  filter(fishery_region == "Asia") %>%
-  mutate(
-    common_name = if_else(is.na(common_name), "", common_name),
-    common_name = str_to_lower(
-      str_replace_all(common_name, ", nei| nei|\\. nei|, etc", ""))) %>% 
-  group_by(isscaap_division, isscaap, sciname, common_name) %>% 
-  summarise(n_studies = n(), .groups = "drop") %>% 
-  mutate(sciname = if_else(n_studies == 1, "other", sciname),
-         common_name = if_else(n_studies == 1, "other", common_name),
-         sp_name = if_else(sciname == "other", str_c(isscaap," (other)"),
-                           paste0(str_to_sentence(sciname), " (", common_name, ")")),
-         sp_name = str_replace_all(sp_name, "unknown","other"))  %>% 
-  ggplot(aes(axis1 = isscaap_division, 
-             axis2 = isscaap, 
-             axis3 = sp_name, 
-             y = n_studies))+
-  scale_x_discrete(limits = c("Isscaap Div.", "Isscaap", "Sp. name"), expand = c(.2, .05)) +
-  geom_alluvium(aes(fill = isscaap)) +
-  geom_stratum()+
-  geom_text(stat = "stratum", aes(label = after_stat(stratum))) +
-  theme_minimal()+
-  theme(legend.position = "none")
-
-species_plot %>%
-
 
 # TEST: Species plot 2----
 
@@ -541,10 +511,6 @@ ggplot(df_plot, aes(y = gr_name, x = n_studies, fill = isscaap_division)) +
     axis.text.x = element_text(angle = 45, hjust = 1),
     plot.margin = margin(5.5, 40, 5.5, 5.5) # space for labels
   )
-
-
-
-
 
 
 # # RACHELS QUERY -----
@@ -721,91 +687,94 @@ trade_df %>%
   theme_minimal()+
   theme(legend.position = "none")
 
-ggsave(here("figures","trade_flows_sankey.png"), height = 12, width = 8, bg = "white")
+# ggsave(here("figures","trade_flows_sankey.png"), height = 12, width = 8, bg = "white")
 
 ## 4. Chord diagram ----
 # Create chord diagram with names and colors based on the group
-# https://jokergoo.github.io/circlize_book/book/the-chorddiagram-function.html
-# TODO: Make the 'box' in front of each country the color of the region.
-library(circlize)
+# e.g. https://jokergoo.github.io/circlize_book/book/the-chorddiagram-function.html
 
-# Define color mapping for groups
-group_colors <- c("Africa" = "#5F1026",
-                  "Asia" = "#BD7941",
-                  "North America" = "#CBA559",
-                  "South America" = "#599294",
-                  "Oceania" = "#254E57",
-                  "Europe" = "#A9B17C")
+source(here("scripts","01a-chord-diagram.R"))
 
-grid_col <- trade_df %>% 
-  group_by(fishery_country, destination_country) %>% 
-  reframe(value = n()) %>% 
-  distinct(fishery_country, destination_country) %>% 
-  left_join(country_metadata %>% select(fishery_country = country_name, 
-                                        fishery_owid_region = owid_region)) %>% 
-  mutate(color = group_colors[fishery_owid_region]) %>%
-  select(fishery_country, color) %>%
-  deframe() 
-
-trade_df_chord <- trade_df %>% 
-  group_by(fishery_country, destination_country) %>% 
-  reframe(value = n()) %>% 
-  left_join(country_metadata %>% select(fishery_country = country_name, 
-                                        fishery_owid_region = owid_region)) %>% 
-  mutate(fishery_country = case_when(fishery_country == "Unknown-Africa" ~ "Africa UNK", 
-                                     fishery_country == "Unknown-Asia" ~ "Asia UNK", 
-                                     fishery_country == "Unknown-Europe" ~ "Europe UNK", 
-                                     fishery_country == "Unknown-North America" ~ "North America UNK", 
-                                     fishery_country == "Unknown-NA" ~ "Unknown", 
-                                     fishery_country == "Hong Kong SAR China" ~ "Hong Kong",
-                           TRUE ~ fishery_country),
-         destination_country = case_when(destination_country == "Unknown-Africa" ~ "Africa UNK", 
-                                         destination_country == "Unknown-Asia" ~ "Asia UNK", 
-                                         destination_country == "Unknown-Europe" ~ "Europe UNK", 
-                                         destination_country == "Unknown-North America" ~ "North America UNK", 
-                                         destination_country == "Unknown-NA" ~ "Unknown", 
-                                         destination_country == "Hong Kong SAR China" ~ "Hong Kong",
-                                         destination_country == "Myanmar (Burma)" ~ "Myanmar",
-                                         destination_country == "Congo - Kinshasa" ~ "DR Congo",
-                                         TRUE ~ destination_country)) %>% 
-  rename(from = fishery_country, to = destination_country, group = fishery_owid_region) %>% 
-  mutate(col_val = group_colors[group], 
-         group = factor(group)) %>% 
-  filter(value > 0, 
-         to != "Unknown-Unknown") %>% 
-  group_by(group) %>% 
-  arrange(group, from)
-
-# colors for countries
-country_col <- data.frame(
-  country_name = unique(c(trade_df_chord$from, trade_df_chord$to))) %>% 
-  left_join(country_metadata %>% select(country_name, region = owid_region)) %>% 
-  mutate(region = case_when(country_name == "Unknown-Africa" ~ "Africa", 
-                            country_name == "Unknown-Asia" ~ "Asia", 
-                            country_name == "Unknown-Europe" ~ "Europe", 
-                            country_name == "Unknown-North America" ~ "North America", 
-                            TRUE ~ region)) %>% 
-  mutate(col = group_colors[.$region])
-
-
-# Rotate names around the diagram
-chordDiagram(trade_df_chord, 
-             annotationTrack = "grid", # leave labels off for now
-             big.gap = 10,
-             small.gap = 1,
-             transparency = 0.3,
-             col = group_colors[trade_df_chord$group],
-             grid.col = "grey",
-             directional = 1, 
-             direction.type = c("diffHeight", "arrows"),
-             link.arr.type = "big.arrow", diffHeight = -mm_h(.4), 
-             preAllocateTracks = 1)
-
-# Add rotated labels
-circos.track(track.index = 1, panel.fun = function(x, y) {
-  circos.text(CELL_META$xcenter, CELL_META$ylim[1], CELL_META$sector.index, 
-              facing = "clockwise", niceFacing = TRUE, adj = c(0, .5))}, 
-  bg.border = NA) # here set bg.border to NA is important
+# # Older version
+# library(circlize)
+# 
+# # Define color mapping for groups
+# group_colors <- c("Africa" = "#5F1026",
+#                   "Asia" = "#BD7941",
+#                   "North America" = "#CBA559",
+#                   "South America" = "#599294",
+#                   "Oceania" = "#254E57",
+#                   "Europe" = "#A9B17C")
+# 
+# grid_col <- trade_df %>% 
+#   group_by(fishery_country, destination_country) %>% 
+#   reframe(value = n()) %>% 
+#   distinct(fishery_country, destination_country) %>% 
+#   left_join(country_metadata %>% select(fishery_country = country_name, 
+#                                         fishery_owid_region = owid_region)) %>% 
+#   mutate(color = group_colors[fishery_owid_region]) %>%
+#   select(fishery_country, color) %>%
+#   deframe() 
+# 
+# trade_df_chord <- trade_df %>% 
+#   group_by(fishery_country, destination_country) %>% 
+#   reframe(value = n()) %>% 
+#   left_join(country_metadata %>% select(fishery_country = country_name, 
+#                                         fishery_owid_region = owid_region)) %>% 
+#   mutate(fishery_country = case_when(fishery_country == "Unknown-Africa" ~ "Africa UNK", 
+#                                      fishery_country == "Unknown-Asia" ~ "Asia UNK", 
+#                                      fishery_country == "Unknown-Europe" ~ "Europe UNK", 
+#                                      fishery_country == "Unknown-North America" ~ "North America UNK", 
+#                                      fishery_country == "Unknown-NA" ~ "Unknown", 
+#                                      fishery_country == "Hong Kong SAR China" ~ "Hong Kong",
+#                            TRUE ~ fishery_country),
+#          destination_country = case_when(destination_country == "Unknown-Africa" ~ "Africa UNK", 
+#                                          destination_country == "Unknown-Asia" ~ "Asia UNK", 
+#                                          destination_country == "Unknown-Europe" ~ "Europe UNK", 
+#                                          destination_country == "Unknown-North America" ~ "North America UNK", 
+#                                          destination_country == "Unknown-NA" ~ "Unknown", 
+#                                          destination_country == "Hong Kong SAR China" ~ "Hong Kong",
+#                                          destination_country == "Myanmar (Burma)" ~ "Myanmar",
+#                                          destination_country == "Congo - Kinshasa" ~ "DR Congo",
+#                                          TRUE ~ destination_country)) %>% 
+#   rename(from = fishery_country, to = destination_country, group = fishery_owid_region) %>% 
+#   mutate(col_val = group_colors[group], 
+#          group = factor(group)) %>% 
+#   filter(value > 0, 
+#          to != "Unknown-Unknown") %>% 
+#   group_by(group) %>% 
+#   arrange(group, from)
+# 
+# # colors for countries
+# country_col <- data.frame(
+#   country_name = unique(c(trade_df_chord$from, trade_df_chord$to))) %>% 
+#   left_join(country_metadata %>% select(country_name, region = owid_region)) %>% 
+#   mutate(region = case_when(country_name == "Unknown-Africa" ~ "Africa", 
+#                             country_name == "Unknown-Asia" ~ "Asia", 
+#                             country_name == "Unknown-Europe" ~ "Europe", 
+#                             country_name == "Unknown-North America" ~ "North America", 
+#                             TRUE ~ region)) %>% 
+#   mutate(col = group_colors[.$region])
+# 
+# 
+# # Rotate names around the diagram
+# chordDiagram(trade_df_chord, 
+#              annotationTrack = "grid", # leave labels off for now
+#              big.gap = 5,
+#              small.gap = 1,
+#              transparency = 0.3,
+#              col = group_colors[trade_df_chord$group],
+#              grid.col = "grey",
+#              directional = 1, 
+#              direction.type = c("diffHeight", "arrows"),
+#              link.arr.type = "big.arrow", diffHeight = -mm_h(.4), 
+#              preAllocateTracks = 1)
+# 
+# # Add rotated labels
+# circos.track(track.index = 1, panel.fun = function(x, y) {
+#   circos.text(CELL_META$xcenter, CELL_META$ylim[1], CELL_META$sector.index, 
+#               facing = "clockwise", niceFacing = TRUE, adj = c(0, .5))}, 
+#   bg.border = NA) # here set bg.border to NA is important
 
 
 # Value chains TO EXPORT MARKETS ----
@@ -821,6 +790,8 @@ value_chains %>%
   write_csv(here("data","SSF Trade Review-VALUE CHAINS 20251209.csv"))
 
 # !!! see 02-value-chains.R !!!
+
+
 
 ## Women in value chains ----
 # of the studies reporting any information on value chains, how many 
@@ -1459,9 +1430,11 @@ cba_summary %>%
 
 ## CBX: FIGURE 5 ----
 # outcomes faceted by class for easier reading
-fig5_cbx <- cba_summary %>% 
+fig5_cbx <- cba_summary %>%
   ggplot(aes(x = n_studies, y = reorder(subclass,-row_id), fill = category))+
-  geom_bar(stat = "identity",width = 0.9, color = "grey20", lwd = 0.1)+ 
+  # reverse = TRUE stacks left to right in legend order (Benefits, Enablers, Barriers, Costs)
+  geom_bar(stat = "identity",width = 0.9, color = "grey20", lwd = 0.1,
+           position = position_stack(reverse = TRUE))+
   scale_fill_manual(values = class_cols, name = "Category")+
   ylab("")+xlab("N studies")+
   facet_grid(rows = vars(class), scales = "free_y", space = "free_y", as.table = T)+
@@ -1474,6 +1447,7 @@ fig5_cbx <- cba_summary %>%
     strip.background = element_rect(fill = "white", color = "black"),
     strip.placement = "outside")   
 
+fig5_cbx
 ggsave(here("figures","fig5_cbx_outcomes.png"), fig5_cbx, height = 6, width = 9, bg = "white")
 
 # CBX presentation figures
