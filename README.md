@@ -1,2 +1,2 @@
 # ssf-trade-review
-code used for the ssf-trade literature review
+code developed for the analyses in the ssf-trade literature review
